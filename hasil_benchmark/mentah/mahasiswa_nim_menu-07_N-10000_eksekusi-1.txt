@@ -1,0 +1,91 @@
+
+=============== BENCHMARK DAA - PresensiRFID ===============
+Sumber data : dosen (tabel dosen, kolom nip)
+Ukuran N    : 10.000
+------------------------------------------------------------
+1. Pilih sumber tabel
+2. Pilih ukuran sampel (N)
+3. Benchmark Sorting (Bubble, Selection, Insertion, Merge, Quick)
+4. Benchmark Searching (Sequential, Binary Iteratif, Binary Rekursif)
+5. Benchmark MinMaks (Brute Force, Divide and Conquer, Maximum Element Search)
+6. Uji khusus Insertion Sort Best Case (data terurut)
+7. Benchmark Pencarian Awalan (Sequential, Naive String Matching, Binary Search)
+8. Benchmark Join (Exhaustive, Sequential, Merge Sort, Binary Search) | log nim x mahasiswa nim
+9. Benchmark Deteksi Duplikat (Exhaustive, 5 Sorting, Binary Search)
+10. Benchmark Sisip dan Hapus pada koleksi terurut
+11. Benchmark Gabung data baru ke koleksi terurut
+12. Benchmark Pindai Kedaluwarsa (Sequential, MinMaks, Binary Search) | log waktu_masuk
+0. Keluar
+Pilihan > 1. dosen (tabel dosen, kolom nip)
+2. mahasiswa (tabel mahasiswa, kolom nim)
+3. history_absen (tabel log_presensi, kolom waktu_masuk)
+4. nim_riwayat (tabel log_presensi, kolom nim)
+Pilih sumber > 
+=============== BENCHMARK DAA - PresensiRFID ===============
+Sumber data : mahasiswa (tabel mahasiswa, kolom nim)
+Ukuran N    : 10.000
+------------------------------------------------------------
+1. Pilih sumber tabel
+2. Pilih ukuran sampel (N)
+3. Benchmark Sorting (Bubble, Selection, Insertion, Merge, Quick)
+4. Benchmark Searching (Sequential, Binary Iteratif, Binary Rekursif)
+5. Benchmark MinMaks (Brute Force, Divide and Conquer, Maximum Element Search)
+6. Uji khusus Insertion Sort Best Case (data terurut)
+7. Benchmark Pencarian Awalan (Sequential, Naive String Matching, Binary Search)
+8. Benchmark Join (Exhaustive, Sequential, Merge Sort, Binary Search) | log nim x mahasiswa nim
+9. Benchmark Deteksi Duplikat (Exhaustive, 5 Sorting, Binary Search)
+10. Benchmark Sisip dan Hapus pada koleksi terurut
+11. Benchmark Gabung data baru ke koleksi terurut
+12. Benchmark Pindai Kedaluwarsa (Sequential, MinMaks, Binary Search) | log waktu_masuk
+0. Keluar
+Pilihan > 1. N = 1.000
+2. N = 10.000
+3. N = 50.000
+4. N = 100.000
+5. N = 1.000.000
+6. N = 2.000.000
+Pilih ukuran > 
+=============== BENCHMARK DAA - PresensiRFID ===============
+Sumber data : mahasiswa (tabel mahasiswa, kolom nim)
+Ukuran N    : 10.000
+------------------------------------------------------------
+1. Pilih sumber tabel
+2. Pilih ukuran sampel (N)
+3. Benchmark Sorting (Bubble, Selection, Insertion, Merge, Quick)
+4. Benchmark Searching (Sequential, Binary Iteratif, Binary Rekursif)
+5. Benchmark MinMaks (Brute Force, Divide and Conquer, Maximum Element Search)
+6. Uji khusus Insertion Sort Best Case (data terurut)
+7. Benchmark Pencarian Awalan (Sequential, Naive String Matching, Binary Search)
+8. Benchmark Join (Exhaustive, Sequential, Merge Sort, Binary Search) | log nim x mahasiswa nim
+9. Benchmark Deteksi Duplikat (Exhaustive, 5 Sorting, Binary Search)
+10. Benchmark Sisip dan Hapus pada koleksi terurut
+11. Benchmark Gabung data baru ke koleksi terurut
+12. Benchmark Pindai Kedaluwarsa (Sequential, MinMaks, Binary Search) | log waktu_masuk
+0. Keluar
+Pilihan > Memuat 10.000 baris dari tabel mahasiswa (kolom nim) ...
+Dimuat 10.000 baris dalam 0.19 detik (urutan diacak dengan seed tetap).
+
+BENCHMARK PENCARIAN AWALAN | Tabel mahasiswa | Kolom nim | N = 10.000
+  > Menyiapkan array terurut (Merge Sort) untuk Binary Search ...
+
++------------------+-----------+------------------------------------------+-------------------------------+------------------+--------------+----------------------+---------+----------+
+| Skenario         | Pola      | Algoritma                                | Paradigma                     | Kompleksitas     | Jumlah cocok | Rata-rata Waktu (ms) | Ulangan | Validasi |
++------------------+-----------+------------------------------------------+-------------------------------+------------------+--------------+----------------------+---------+----------+
+| Awalan pendek    | A9        | Sequential Search                        | Brute Force                   | O(n*p)           | 133          | 0,2149               | 100     | MATCH    |
+| Awalan pendek    | A9        | Naive String Matching                    | Brute Force                   | O(n*L*p)         | 133          | 0,3454               | 100     | MATCH    |
+| Awalan pendek    | A9        | Binary Search iteratif + perluas         | Decrease by a Constant Factor | O(p*(log n + k)) | 133          | 0,0053               | 100     | MATCH    |
+| Awalan pendek    | A9        | Binary Search rekursif + perluas         | Decrease by a Constant Factor | O(p*(log n + k)) | 133          | 0,0044               | 100     | MATCH    |
+| Awalan pendek    | A9        | Dua Binary Search (batas bawah dan atas) | Decrease by a Constant Factor | O(p*log n)       | 133          | 0,0002               | 100.000 | MATCH    |
+| Awalan panjang   | A93243    | Sequential Search                        | Brute Force                   | O(n*p)           | 1            | 0,0737               | 100     | MATCH    |
+| Awalan panjang   | A93243    | Naive String Matching                    | Brute Force                   | O(n*L*p)         | 1            | 0,1010               | 100     | MATCH    |
+| Awalan panjang   | A93243    | Binary Search iteratif + perluas         | Decrease by a Constant Factor | O(p*(log n + k)) | 1            | 0,0007               | 100     | MATCH    |
+| Awalan panjang   | A93243    | Binary Search rekursif + perluas         | Decrease by a Constant Factor | O(p*(log n + k)) | 1            | 0,0002               | 100     | MATCH    |
+| Awalan panjang   | A93243    | Dua Binary Search (batas bawah dan atas) | Decrease by a Constant Factor | O(p*log n)       | 1            | 0,0001               | 100.000 | MATCH    |
+| Awalan tidak ada | H3823191~ | Sequential Search                        | Brute Force                   | O(n*p)           | 0            | 0,0282               | 100     | MATCH    |
+| Awalan tidak ada | H3823191~ | Naive String Matching                    | Brute Force                   | O(n*L*p)         | 0            | 0,0222               | 100     | MATCH    |
+| Awalan tidak ada | H3823191~ | Binary Search iteratif + perluas         | Decrease by a Constant Factor | O(p*(log n + k)) | 0            | 0,0032               | 100     | MATCH    |
+| Awalan tidak ada | H3823191~ | Binary Search rekursif + perluas         | Decrease by a Constant Factor | O(p*(log n + k)) | 0            | 0,0020               | 100     | MATCH    |
+| Awalan tidak ada | H3823191~ | Dua Binary Search (batas bawah dan atas) | Decrease by a Constant Factor | O(p*log n)       | 0            | 0,0006               | 100.000 | MATCH    |
++------------------+-----------+------------------------------------------+-------------------------------+------------------+--------------+----------------------+---------+----------+
+p = panjang pola, L = panjang elemen, k = jumlah hasil. Dua algoritma pertama berjalan pada array acak, yang lain pada array hasil Merge Sort. Binary Search + perluas bergantung pada k.
+
