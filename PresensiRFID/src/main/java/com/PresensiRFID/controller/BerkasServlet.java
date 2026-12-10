@@ -334,7 +334,7 @@ public class BerkasServlet extends HttpServlet {
         String[][] baruArr = baruDiganti.toArray(new String[0][]);
         boolean hapusLog = namaBerubah;
         return new Rencana(entri.size(), () -> {
-            // M8 untuk minimal 32 perubahan. Per cache, urutkan k perubahan dalam O(k log k)
+            // M8 untuk minimal 500 perubahan. Per cache, urutkan k perubahan dalam O(k log k)
             // lalu gabung dalam O(n + k). Benchmark batch mencatat 52 ms berbanding 927 ms untuk sisip satuan.
             DataMemori.MAHASISWA.terapkan(lamaArr, baruArr);
             if (hapusLog) {
