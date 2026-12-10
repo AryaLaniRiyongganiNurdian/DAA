@@ -43,7 +43,7 @@ public final class DataMemori {
     private DataMemori() {}
 
     public static final class Tabel {
-        private static final int AMBANG_BATCH = 32;
+        private static final int AMBANG_BATCH = 500;
 
         private record Urutan(String[][] baris, Comparator<String[]> cmp) {}
 
