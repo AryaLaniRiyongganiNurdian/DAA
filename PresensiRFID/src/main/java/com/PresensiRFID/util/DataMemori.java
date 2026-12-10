@@ -126,7 +126,7 @@ public final class DataMemori {
 
         /**
          * M8 mengurutkan m perubahan dalam O(m log m) lalu menggabungkan daftar terurut dalam O(n + m) per cache.
-         * Mulai 32 perubahan sekaligus, gabung batch mengikuti hasil benchmark yang mengungguli sisip satuan.
+         * Mulai 500 perubahan sekaligus, gabung batch mengikuti hasil benchmark yang mengungguli sisip satuan.
          * Saring baris lama sebelum gabung. Panggil setelah commit. NIM di lama terurut dan lama[i] diganti baru[i].
          */
         public synchronized void terapkan(String[][] lama, String[][] baru) {
