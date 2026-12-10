@@ -1,0 +1,47 @@
+=============== BENCHMARK DAA - PresensiRFID ===============
+Sumber data : mahasiswa (tabel mahasiswa, kolom nim)
+Ukuran N    : 100.000
+------------------------------------------------------------
+1. Pilih sumber tabel
+2. Pilih ukuran sampel (N)
+3. Benchmark Sorting (Bubble, Selection, Insertion, Merge, Quick)
+4. Benchmark Searching (Sequential, Binary Iteratif, Binary Rekursif)
+5. Benchmark MinMaks (Brute Force, Divide and Conquer, Maximum Element Search)
+6. Uji khusus Insertion Sort Best Case (data terurut)
+7. Benchmark Pencarian Awalan (Sequential, Naive String Matching, Binary Search)
+8. Benchmark Join (Exhaustive, Sequential, Merge Sort, Binary Search) | log nim x mahasiswa nim
+9. Benchmark Deteksi Duplikat (Exhaustive, 5 Sorting, Binary Search)
+10. Benchmark Sisip dan Hapus pada koleksi terurut
+11. Benchmark Gabung data baru ke koleksi terurut
+12. Benchmark Pindai Kedaluwarsa (Sequential, MinMaks, Binary Search) | log waktu_masuk
+0. Keluar
+Pilihan > 
+BENCHMARK MINMAKS | Tabel mahasiswa | Kolom nim | N = 100.000
+
++----------------------------+--------------------+----------+----------+-----------------------+----------------------+----------------------+----------+
+| Metode                     | Paradigma          | Min      | Maks     | Perbandingan (aktual) | Perbandingan (teori) | Waktu rata-rata (ms) | Validasi |
++----------------------------+--------------------+----------+----------+-----------------------+----------------------+----------------------+----------+
+| MinMaks Brute Force        | Brute Force        | A0114210 | V9925791 | 199.998               | 199.998 (2n-2)       | 1,2183               | MATCH    |
+| MinMaks Divide and Conquer | Divide and Conquer | A0114210 | V9925791 | 149.998               | 149.998 (3n/2-2)     | 1,2573               | MATCH    |
+| Maximum Element Search     | Brute Force        | -        | V9925791 | 99.999                | 99.999 (n-1)         | 0,6097               | MATCH    |
++----------------------------+--------------------+----------+----------+-----------------------+----------------------+----------------------+----------+
+Divide and Conquer menghemat 50.000 perbandingan (25,00%) dibanding Brute Force. Waktu rata-rata dari 5 ulangan.
+
+=============== BENCHMARK DAA - PresensiRFID ===============
+Sumber data : mahasiswa (tabel mahasiswa, kolom nim)
+Ukuran N    : 100.000
+------------------------------------------------------------
+1. Pilih sumber tabel
+2. Pilih ukuran sampel (N)
+3. Benchmark Sorting (Bubble, Selection, Insertion, Merge, Quick)
+4. Benchmark Searching (Sequential, Binary Iteratif, Binary Rekursif)
+5. Benchmark MinMaks (Brute Force, Divide and Conquer, Maximum Element Search)
+6. Uji khusus Insertion Sort Best Case (data terurut)
+7. Benchmark Pencarian Awalan (Sequential, Naive String Matching, Binary Search)
+8. Benchmark Join (Exhaustive, Sequential, Merge Sort, Binary Search) | log nim x mahasiswa nim
+9. Benchmark Deteksi Duplikat (Exhaustive, 5 Sorting, Binary Search)
+10. Benchmark Sisip dan Hapus pada koleksi terurut
+11. Benchmark Gabung data baru ke koleksi terurut
+12. Benchmark Pindai Kedaluwarsa (Sequential, MinMaks, Binary Search) | log waktu_masuk
+0. Keluar
+Pilihan > Selesai.

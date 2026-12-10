@@ -1,0 +1,42 @@
+Node v26.13.1 | V8 14.6.202.34-node.40
+Data mahasiswa dari MySQL melalui DataLoader. Waktu masuk pada fixture bersifat sintetis.
+
+BENCHMARK A1 SORTING | N = 100.000
++------------------------+------------------------+----------------------+--------------------------+-----------------+----------+
+| Algoritma              | Paradigma              | Kompleksitas         | Waktu (ms)               | Memori Tambahan | Validasi |
++------------------------+------------------------+----------------------+--------------------------+-----------------+----------+
+| Bubble Sort            | Brute Force            | O(n^2)               | ~244.410,4100 (estimasi) | -               | SKIP     |
+| Selection Sort         | Brute Force            | O(n^2)               | ~191.842,3100 (estimasi) | -               | SKIP     |
+| Insertion Sort         | Decrease by a Constant | O(n^2)               | ~120.169,6700 (estimasi) | -               | SKIP     |
+| Quick Sort             | Divide and Conquer     | O(n log n) rata-rata | 192,7478                 | 9,52 MB         | VALID    |
+| Merge Sort array bantu | Divide and Conquer     | O(n log n)           | 158,6578                 | 7,24 MB         | VALID    |
+| Merge Sort index.html  | Divide and Conquer     | O(n log n)           | 157,9998                 | 15,12 MB        | VALID    |
++------------------------+------------------------+----------------------+--------------------------+-----------------+----------+
+Estimasi N > 10.000 = waktu sampel 10.000 x (N / 10.000)^2.
+Memori Tambahan = selisih heapUsed, dipengaruhi Garbage Collector.
+
+BENCHMARK A2 PENCARIAN AWALAN | N = 100.000
++------------------+-----------+--------------------------------------+------------------+--------------+----------------------+---------+----------+
+| Skenario         | Pola      | Algoritma                            | Kompleksitas     | Jumlah cocok | Rata-rata Waktu (ms) | Ulangan | Validasi |
++------------------+-----------+--------------------------------------+------------------+--------------+----------------------+---------+----------+
+| Awalan pendek    | O3        | Sequential Search                    | O(n*p)           | 460          | 26,0056              | 100     | MATCH    |
+| Awalan pendek    | O3        | Binary Search + perluas (index.html) | O(p*(log n + k)) | 460          | 0,0292               | 100     | MATCH    |
+| Awalan pendek    | O3        | Dua Binary Search                    | O(p*log n + k)   | 460          | 0,0014               | 100.000 | MATCH    |
+| Awalan panjang   | O30156    | Sequential Search                    | O(n*p)           | 2            | 23,4608              | 100     | MATCH    |
+| Awalan panjang   | O30156    | Binary Search + perluas (index.html) | O(p*(log n + k)) | 2            | 0,0010               | 100     | MATCH    |
+| Awalan panjang   | O30156    | Dua Binary Search                    | O(p*log n + k)   | 2            | 0,0009               | 100.000 | MATCH    |
+| Awalan tidak ada | V9925791~ | Sequential Search                    | O(n*p)           | 0            | 19,2292              | 100     | MATCH    |
+| Awalan tidak ada | V9925791~ | Binary Search + perluas (index.html) | O(p*(log n + k)) | 0            | 0,0007               | 100     | MATCH    |
+| Awalan tidak ada | V9925791~ | Dua Binary Search                    | O(p*log n + k)   | 0            | 0,0005               | 100.000 | MATCH    |
++------------------+-----------+--------------------------------------+------------------+--------------+----------------------+---------+----------+
+Ketiga kandidat memakai array terurut dan mengembalikan array berisi seluruh kecocokan.
+p = panjang pola dan k = jumlah kecocokan.
+
+BENCHMARK A3 RENDER RUANGAN | N = 100.000
++-------------------------------------+------+--------------+------------+-----------------+----------+
+| Skenario                            | Pola | Jumlah cocok | Waktu (ms) | Di bawah 100 ms | Validasi |
++-------------------------------------+------+--------------+------------+-----------------+----------+
+| Kolom sama (urut NIM, cari NIM)     | O3   | 460          | 122,8311   | Tidak           | MATCH    |
+| Kolom berbeda (urut nama, cari NIM) | O3   | 460          | 197,0322   | Tidak           | MATCH    |
++-------------------------------------+------+--------------+------------+-----------------+----------+
+Satu render per skenario. Waktu mencakup salin, urut, cari, dan susun HTML. Node tidak memproses DOM.
