@@ -1,0 +1,58 @@
+=============== BENCHMARK DAA - PresensiRFID ===============
+Sumber data : nim_riwayat (tabel log_presensi, kolom nim)
+Ukuran N    : 100.000
+------------------------------------------------------------
+1. Pilih sumber tabel
+2. Pilih ukuran sampel (N)
+3. Benchmark Sorting (Bubble, Selection, Insertion, Merge, Quick)
+4. Benchmark Searching (Sequential, Binary Iteratif, Binary Rekursif)
+5. Benchmark MinMaks (Brute Force, Divide and Conquer, Maximum Element Search)
+6. Uji khusus Insertion Sort Best Case (data terurut)
+7. Benchmark Pencarian Awalan (Sequential, Naive String Matching, Binary Search)
+8. Benchmark Join (Exhaustive, Sequential, Merge Sort, Binary Search) | log nim x mahasiswa nim
+9. Benchmark Deteksi Duplikat (Exhaustive, 5 Sorting, Binary Search)
+10. Benchmark Sisip dan Hapus pada koleksi terurut
+11. Benchmark Gabung data baru ke koleksi terurut
+12. Benchmark Pindai Kedaluwarsa (Sequential, MinMaks, Binary Search) | log waktu_masuk
+0. Keluar
+Pilihan > 
+BENCHMARK DETEKSI DUPLIKAT | Tabel log_presensi | Kolom nim | N = 100.000
+  > Exhaustive Search (tiap pasangan) ... selesai
+  > Bubble Sort + cek tetangga ... selesai
+  > Selection Sort + cek tetangga ... selesai
+  > Insertion Sort + cek tetangga ... selesai
+  > Merge Sort + cek tetangga ... selesai
+  > Quick Sort + cek tetangga ... selesai
+  > Binary Search sisip terurut ... selesai
+
++-----------------------------------+-------------------------------+----------------------+--------+-------------+-----------------+----------+
+| Algoritma                         | Paradigma                     | Kompleksitas         | Hasil  | Waktu (ms)  | Memori Tambahan | Validasi |
++-----------------------------------+-------------------------------+----------------------+--------+-------------+-----------------+----------+
+| Exhaustive Search (tiap pasangan) | Brute Force                   | O(n^2)               | 56.954 | 11.664,1450 | 0,38 MB         | MATCH    |
+| Bubble Sort + cek tetangga        | Brute Force                   | O(n^2)               | 56.954 | 57.583,9548 | 0,76 MB         | MATCH    |
+| Selection Sort + cek tetangga     | Brute Force                   | O(n^2)               | 56.954 | 36.363,6478 | 0,66 MB         | MATCH    |
+| Insertion Sort + cek tetangga     | Decrease by a Constant        | O(n^2)               | 56.954 | 9.499,2685  | 0,66 MB         | MATCH    |
+| Merge Sort + cek tetangga         | Divide and Conquer            | O(n log n)           | 56.954 | 22,0823     | 0,95 MB         | MATCH    |
+| Quick Sort + cek tetangga         | Divide and Conquer            | O(n log n) rata-rata | 56.954 | 23,1691     | 0,66 MB         | MATCH    |
+| Binary Search sisip terurut       | Decrease by a Constant Factor | O(n^2) karena geser  | 56.954 | 71,4494     | 0,56 MB         | MATCH    |
++-----------------------------------+-------------------------------+----------------------+--------+-------------+-----------------+----------+
+Memori Tambahan = selisih memori terpakai (Runtime), estimasi karena dipengaruhi Garbage Collector. Validasi dibandingkan dengan hasil acuan yang dihitung terpisah.
+
+=============== BENCHMARK DAA - PresensiRFID ===============
+Sumber data : nim_riwayat (tabel log_presensi, kolom nim)
+Ukuran N    : 100.000
+------------------------------------------------------------
+1. Pilih sumber tabel
+2. Pilih ukuran sampel (N)
+3. Benchmark Sorting (Bubble, Selection, Insertion, Merge, Quick)
+4. Benchmark Searching (Sequential, Binary Iteratif, Binary Rekursif)
+5. Benchmark MinMaks (Brute Force, Divide and Conquer, Maximum Element Search)
+6. Uji khusus Insertion Sort Best Case (data terurut)
+7. Benchmark Pencarian Awalan (Sequential, Naive String Matching, Binary Search)
+8. Benchmark Join (Exhaustive, Sequential, Merge Sort, Binary Search) | log nim x mahasiswa nim
+9. Benchmark Deteksi Duplikat (Exhaustive, 5 Sorting, Binary Search)
+10. Benchmark Sisip dan Hapus pada koleksi terurut
+11. Benchmark Gabung data baru ke koleksi terurut
+12. Benchmark Pindai Kedaluwarsa (Sequential, MinMaks, Binary Search) | log waktu_masuk
+0. Keluar
+Pilihan > Selesai.

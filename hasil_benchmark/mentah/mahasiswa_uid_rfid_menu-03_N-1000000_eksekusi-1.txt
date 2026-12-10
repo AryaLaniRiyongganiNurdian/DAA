@@ -1,0 +1,13 @@
+BENCHMARK SORTING | Tabel mahasiswa | Kolom uid_rfid | N = 1.000.000 | Sumber MySQL (data tersimpan)
+UID kosong = 29.941. Pembanding menyamakan null dengan teks kosong dan memecah nilai sama dengan NIM.
++----------------+------------------------+--------------+---------------+-----------------------------+-----------------+----------+
+| Algoritma      | Paradigma              | Kompleksitas | Space (teori) | Waktu (ms)                  | Memori Tambahan | Validasi |
++----------------+------------------------+--------------+---------------+-----------------------------+-----------------+----------+
+| Bubble Sort    | Brute Force            | O(n^2)       | O(1)          | ~12.837.901,0000 (estimasi) | -               | SKIP     |
+| Selection Sort | Brute Force            | O(n^2)       | O(1)          | ~6.943.537,0000 (estimasi)  | -               | SKIP     |
+| Insertion Sort | Decrease by a Constant | O(n^2)       | O(1)          | ~4.200.454,0000 (estimasi)  | -               | SKIP     |
+| Merge Sort     | Divide and Conquer     | O(n log n)   | O(n)          | 884,1190                    | 6,00 MB         | VALID    |
+| Quick Sort     | Divide and Conquer     | O(n log n)   | O(log n)      | 977,4310                    | 0,00 MB         | VALID    |
++----------------+------------------------+--------------+---------------+-----------------------------+-----------------+----------+
+Estimasi di atas N = 100.000 memakai sampel 10.000 x (N / 10.000)^2.
+Memori tambahan dipengaruhi Garbage Collector.

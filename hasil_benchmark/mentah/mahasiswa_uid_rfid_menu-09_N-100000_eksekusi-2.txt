@@ -1,0 +1,29 @@
+
+BENCHMARK DETEKSI DUPLIKAT | Tabel mahasiswa | Kolom uid_rfid | N = 100.000 | Sumber MySQL (data tersimpan) | UID terisi = 97.044
+  > Exhaustive Search (tiap pasangan) ... selesai
+  > Bubble Sort + cek tetangga ... selesai
+  > Selection Sort + cek tetangga ... selesai
+  > Insertion Sort + cek tetangga ... selesai
+  > Merge Sort + cek tetangga ... selesai
+  > Quick Sort + cek tetangga ... selesai
+  > Binary Search sisip terurut ... selesai
+
++-----------------------------------+-------------------------------+----------------------+-------+-------------+-----------------+----------+
+| Algoritma                         | Paradigma                     | Kompleksitas         | Hasil | Waktu (ms)  | Memori Tambahan | Validasi |
++-----------------------------------+-------------------------------+----------------------+-------+-------------+-----------------+----------+
+| Exhaustive Search (tiap pasangan) | Brute Force                   | O(n^2)               | 0     | 23.140,8926 | 0,60 MB         | MATCH    |
+| Bubble Sort + cek tetangga        | Brute Force                   | O(n^2)               | 0     | 78.834,0195 | 1,53 MB         | MATCH    |
+| Selection Sort + cek tetangga     | Brute Force                   | O(n^2)               | 0     | 62.754,5404 | 1,38 MB         | MATCH    |
+| Insertion Sort + cek tetangga     | Decrease by a Constant        | O(n^2)               | 0     | 20.284,8754 | 1,38 MB         | MATCH    |
+| Merge Sort + cek tetangga         | Divide and Conquer            | O(n log n)           | 0     | 61,9406     | 0,86 MB         | MATCH    |
+| Quick Sort + cek tetangga         | Divide and Conquer            | O(n log n) rata-rata | 0     | 51,2207     | 1,12 MB         | MATCH    |
+| Binary Search sisip terurut       | Decrease by a Constant Factor | O(n^2) karena geser  | 0     | 228,6112    | 0,86 MB         | MATCH    |
++-----------------------------------+-------------------------------+----------------------+-------+-------------+-----------------+----------+
+Memori Tambahan = selisih memori terpakai (Runtime), estimasi karena dipengaruhi Garbage Collector. Validasi dibandingkan dengan hasil acuan yang dihitung terpisah.
+BENCHMARK DETEKSI DUPLIKAT UID APLIKASI | Tabel mahasiswa | Kolom uid_rfid | N = 100.000 | Sumber MySQL (data tersimpan) | UID terisi = 97.044
++--------------------------------------+--------------+-------+------------+-----------------+----------+
+| Algoritma                            | Kompleksitas | Hasil | Waktu (ms) | Memori Tambahan | Validasi |
++--------------------------------------+--------------+-------+------------+-----------------+----------+
+| Merge Sort + cek tetangga (aplikasi) | O(n log n)   | 0     | 143,1450   | 0,49 MB         | MATCH    |
++--------------------------------------+--------------+-------+------------+-----------------+----------+
+UID kosong dilewati seperti pada kandidat kartu impor. Sampel tabel mahasiswa memiliki batasan UID unik.

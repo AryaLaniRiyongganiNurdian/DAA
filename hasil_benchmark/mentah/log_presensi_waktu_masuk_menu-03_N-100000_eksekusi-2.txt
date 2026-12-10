@@ -1,0 +1,54 @@
+=============== BENCHMARK DAA - PresensiRFID ===============
+Sumber data : history_absen (tabel log_presensi, kolom waktu_masuk)
+Ukuran N    : 100.000
+------------------------------------------------------------
+1. Pilih sumber tabel
+2. Pilih ukuran sampel (N)
+3. Benchmark Sorting (Bubble, Selection, Insertion, Merge, Quick)
+4. Benchmark Searching (Sequential, Binary Iteratif, Binary Rekursif)
+5. Benchmark MinMaks (Brute Force, Divide and Conquer, Maximum Element Search)
+6. Uji khusus Insertion Sort Best Case (data terurut)
+7. Benchmark Pencarian Awalan (Sequential, Naive String Matching, Binary Search)
+8. Benchmark Join (Exhaustive, Sequential, Merge Sort, Binary Search) | log nim x mahasiswa nim
+9. Benchmark Deteksi Duplikat (Exhaustive, 5 Sorting, Binary Search)
+10. Benchmark Sisip dan Hapus pada koleksi terurut
+11. Benchmark Gabung data baru ke koleksi terurut
+12. Benchmark Pindai Kedaluwarsa (Sequential, MinMaks, Binary Search) | log waktu_masuk
+0. Keluar
+Pilihan > 
+BENCHMARK SORTING | Tabel log_presensi | Kolom waktu_masuk | N = 100.000
+  > Bubble Sort ... selesai
+  > Selection Sort ... selesai
+  > Insertion Sort ... selesai
+  > Merge Sort ... selesai
+  > Quick Sort ... selesai
+
++----------------+------------------------+--------------+---------------+-------------+-----------------+----------+
+| Algoritma      | Paradigma              | Kompleksitas | Space (teori) | Waktu (ms)  | Memori Tambahan | Validasi |
++----------------+------------------------+--------------+---------------+-------------+-----------------+----------+
+| Bubble Sort    | Brute Force            | O(n^2)       | O(1)          | 64.377,2769 | 0,36 MB         | VALID    |
+| Selection Sort | Brute Force            | O(n^2)       | O(1)          | 35.190,1894 | 0,18 MB         | VALID    |
+| Insertion Sort | Decrease by a Constant | O(n^2)       | O(1)          | 21.462,4723 | 0,18 MB         | VALID    |
+| Merge Sort     | Divide and Conquer     | O(n log n)   | O(n)          | 21,6046     | 0,72 MB         | VALID    |
+| Quick Sort     | Divide and Conquer     | O(n log n)   | O(log n)      | 21,6326     | 0,00 MB         | VALID    |
++----------------+------------------------+--------------+---------------+-------------+-----------------+----------+
+Memori Tambahan = selisih memori terpakai (Runtime) sebelum dan sesudah sorting, bersifat estimasi karena dipengaruhi Garbage Collector.
+
+=============== BENCHMARK DAA - PresensiRFID ===============
+Sumber data : history_absen (tabel log_presensi, kolom waktu_masuk)
+Ukuran N    : 100.000
+------------------------------------------------------------
+1. Pilih sumber tabel
+2. Pilih ukuran sampel (N)
+3. Benchmark Sorting (Bubble, Selection, Insertion, Merge, Quick)
+4. Benchmark Searching (Sequential, Binary Iteratif, Binary Rekursif)
+5. Benchmark MinMaks (Brute Force, Divide and Conquer, Maximum Element Search)
+6. Uji khusus Insertion Sort Best Case (data terurut)
+7. Benchmark Pencarian Awalan (Sequential, Naive String Matching, Binary Search)
+8. Benchmark Join (Exhaustive, Sequential, Merge Sort, Binary Search) | log nim x mahasiswa nim
+9. Benchmark Deteksi Duplikat (Exhaustive, 5 Sorting, Binary Search)
+10. Benchmark Sisip dan Hapus pada koleksi terurut
+11. Benchmark Gabung data baru ke koleksi terurut
+12. Benchmark Pindai Kedaluwarsa (Sequential, MinMaks, Binary Search) | log waktu_masuk
+0. Keluar
+Pilihan > Selesai.

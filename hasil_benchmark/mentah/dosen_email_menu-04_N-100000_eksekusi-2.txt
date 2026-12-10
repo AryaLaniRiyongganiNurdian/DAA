@@ -1,0 +1,18 @@
+BENCHMARK SEARCHING | Tabel dosen | Kolom email | N = 100.000 | Sumber MySQL (data tersimpan)
++-------------------------+-------------------+--------------+--------+----------------------+---------+----------+
+| Skenario                | Algoritma         | Kompleksitas | Indeks | Rata-rata Waktu (ms) | Ulangan | Validasi |
++-------------------------+-------------------+--------------+--------+----------------------+---------+----------+
+| Best (awal)             | Sequential Search | O(n)         | 0      | 0,0000               | 100.000 | MATCH    |
+| Best (awal)             | Binary Iteratif   | O(log n)     | 39.624 | 0,0003               | 100.000 | MATCH    |
+| Best (awal)             | Binary Rekursif   | O(log n)     | 39.624 | 0,0002               | 100.000 | MATCH    |
+| Average (acak)          | Sequential Search | O(n)         | 27.255 | 0,4100               | 100     | MATCH    |
+| Average (acak)          | Binary Iteratif   | O(log n)     | 45.687 | 0,0002               | 100.000 | MATCH    |
+| Average (acak)          | Binary Rekursif   | O(log n)     | 45.687 | 0,0002               | 100.000 | MATCH    |
+| Worst (tidak ditemukan) | Sequential Search | O(n)         | -1     | 1,9292               | 100     | MATCH    |
+| Worst (tidak ditemukan) | Binary Iteratif   | O(log n)     | -1     | 0,0002               | 100.000 | MATCH    |
+| Worst (tidak ditemukan) | Binary Rekursif   | O(log n)     | -1     | 0,0002               | 100.000 | MATCH    |
+| Best Binary (tengah)    | Sequential Search | O(n)         | 74.554 | 0,9769               | 100     | MATCH    |
+| Best Binary (tengah)    | Binary Iteratif   | O(log n)     | 49.999 | 0,0000               | 100.000 | MATCH    |
+| Best Binary (tengah)    | Binary Rekursif   | O(log n)     | 49.999 | 0,0000               | 100.000 | MATCH    |
++-------------------------+-------------------+--------------+--------+----------------------+---------+----------+
+Sequential Search memakai array acak. Pencarian biner memakai array hasil Merge Sort.

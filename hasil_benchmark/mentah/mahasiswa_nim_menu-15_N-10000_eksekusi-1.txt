@@ -1,0 +1,24 @@
+BENCHMARK PENYARINGAN BATCH | Tabel mahasiswa | Kolom nim | N = 10.000
+Keempat kandidat menerima sumber terurut NIM supaya perbandingan memakai masukan yang sama.
++--------+--------------------------------+--------------+-------+------------+-----------------+------------------+----------+
+| k      | Algoritma                      | Kompleksitas | Hasil | Waktu (ms) | Memori Tambahan | Tercepat Terukur | Validasi |
++--------+--------------------------------+--------------+-------+------------+-----------------+------------------+----------+
+| 32     | C1 Binary Search per baris     | O(n log k)   | 9.968 | 4,6263     | 0,99 MB         | -                | MATCH    |
+| 32     | C2 Sequential Search per baris | O(n*k)       | 9.968 | 8,4866     | 0,38 MB         | -                | MATCH    |
+| 32     | C3 Hapus satu per satu         | O(k*n)       | 9.968 | 1,9277     | 1,36 MB         | -                | MATCH    |
+| 32     | C4 Dua penunjuk                | O(n + k)     | 9.968 | 0,7633     | 0,15 MB         | Ya               | MATCH    |
+| 100    | C1 Binary Search per baris     | O(n log k)   | 9.900 | 3,0539     | 0,26 MB         | -                | MATCH    |
+| 100    | C2 Sequential Search per baris | O(n*k)       | 9.900 | 15,2744    | 0,15 MB         | -                | MATCH    |
+| 100    | C3 Hapus satu per satu         | O(k*n)       | 9.900 | 1,2092     | 3,83 MB         | -                | MATCH    |
+| 100    | C4 Dua penunjuk                | O(n + k)     | 9.900 | 0,6625     | 0,15 MB         | Ya               | MATCH    |
+| 1.000  | C1 Binary Search per baris     | O(n log k)   | 9.000 | 2,8519     | 0,27 MB         | -                | MATCH    |
+| 1.000  | C2 Sequential Search per baris | O(n*k)       | 9.000 | 92,1388    | 0,15 MB         | -                | MATCH    |
+| 1.000  | C3 Hapus satu per satu         | O(k*n)       | 9.000 | 10,2910    | 16,76 MB        | -                | MATCH    |
+| 1.000  | C4 Dua penunjuk                | O(n + k)     | 9.000 | 0,8959     | 1,00 MB         | Ya               | MATCH    |
+| 10.000 | C1 Binary Search per baris     | O(n log k)   | 0     | 5,4984     | 0,31 MB         | -                | MATCH    |
+| 10.000 | C2 Sequential Search per baris | O(n*k)       | 0     | 342,4003   | 0,30 MB         | -                | MATCH    |
+| 10.000 | C3 Hapus satu per satu         | O(k*n)       | 0     | 45,7527    | 75,02 MB        | -                | MATCH    |
+| 10.000 | C4 Dua penunjuk                | O(n + k)     | 0     | 0,6769     | 1,00 MB         | Ya               | MATCH    |
++--------+--------------------------------+--------------+-------+------------+-----------------+------------------+----------+
+Estimasi C2/C3 pada N > 100.000 = waktu sampel x rasio N x rasio k.
+Sampel memakai 10.000 baris dan paling banyak 5.000 NIM hapus, semuanya ada pada sampel.

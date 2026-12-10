@@ -1,0 +1,53 @@
+=============== BENCHMARK DAA - PresensiRFID ===============
+Sumber data : mahasiswa (tabel mahasiswa, kolom nim)
+Ukuran N    : 1.000.000
+------------------------------------------------------------
+1. Pilih sumber tabel
+2. Pilih ukuran sampel (N)
+3. Benchmark Sorting (Bubble, Selection, Insertion, Merge, Quick)
+4. Benchmark Searching (Sequential, Binary Iteratif, Binary Rekursif)
+5. Benchmark MinMaks (Brute Force, Divide and Conquer, Maximum Element Search)
+6. Uji khusus Insertion Sort Best Case (data terurut)
+7. Benchmark Pencarian Awalan (Sequential, Naive String Matching, Binary Search)
+8. Benchmark Join (Exhaustive, Sequential, Merge Sort, Binary Search) | log nim x mahasiswa nim
+9. Benchmark Deteksi Duplikat (Exhaustive, 5 Sorting, Binary Search)
+10. Benchmark Sisip dan Hapus pada koleksi terurut
+11. Benchmark Gabung data baru ke koleksi terurut
+12. Benchmark Pindai Kedaluwarsa (Sequential, MinMaks, Binary Search) | log waktu_masuk
+0. Keluar
+Pilihan > 
+BENCHMARK PINDAI KEDALUWARSA | Tabel log_presensi | Kolom waktu_masuk | N = 1.000.000
+  > Menyiapkan array terurut (Merge Sort) untuk Binary Search ...
+
++-----------------------------+---------------------+---------------------------------------+-------------------------------+----------------+--------------------+----------------------+---------+----------+
+| Skenario                    | Batas waktu         | Algoritma                             | Paradigma                     | Kompleksitas   | Jumlah kedaluwarsa | Rata-rata Waktu (ms) | Ulangan | Validasi |
++-----------------------------+---------------------+---------------------------------------+-------------------------------+----------------+--------------------+----------------------+---------+----------+
+| Target 30% data kedaluwarsa | 2025-07-19 16:35:14 | Sequential Search                     | Brute Force                   | O(n)           | 300.000            | 27,8258              | 100     | MATCH    |
+| Target 30% data kedaluwarsa | 2025-07-19 16:35:14 | MinMaks Brute Force + pindai          | Brute Force                   | O(n) lalu O(n) | 300.000            | 74,6649              | 5       | MATCH    |
+| Target 30% data kedaluwarsa | 2025-07-19 16:35:14 | MinMaks Divide and Conquer + pindai   | Divide and Conquer            | O(n) lalu O(n) | 300.000            | 69,0838              | 5       | MATCH    |
+| Target 30% data kedaluwarsa | 2025-07-19 16:35:14 | Binary Search batas pada data terurut | Decrease by a Constant Factor | O(log n)       | 300.000            | 0,0001               | 100.000 | MATCH    |
+| Tidak ada yang kedaluwarsa  | 2025-01-01 07:01:02 | Sequential Search                     | Brute Force                   | O(n)           | 0                  | 30,1950              | 100     | MATCH    |
+| Tidak ada yang kedaluwarsa  | 2025-01-01 07:01:02 | MinMaks Brute Force + pindai          | Brute Force                   | O(n) lalu O(n) | 0                  | 46,8277              | 5       | MATCH    |
+| Tidak ada yang kedaluwarsa  | 2025-01-01 07:01:02 | MinMaks Divide and Conquer + pindai   | Divide and Conquer            | O(n) lalu O(n) | 0                  | 41,5504              | 5       | MATCH    |
+| Tidak ada yang kedaluwarsa  | 2025-01-01 07:01:02 | Binary Search batas pada data terurut | Decrease by a Constant Factor | O(log n)       | 0                  | 0,0001               | 100.000 | MATCH    |
++-----------------------------+---------------------+---------------------------------------+-------------------------------+----------------+--------------------+----------------------+---------+----------+
+Tiga algoritma pertama berjalan pada array acak, Binary Search pada array terurut menurut waktu. MinMaks mencari data tertua dahulu: jika belum melewati batas, pindai berhenti.
+
+=============== BENCHMARK DAA - PresensiRFID ===============
+Sumber data : mahasiswa (tabel mahasiswa, kolom nim)
+Ukuran N    : 1.000.000
+------------------------------------------------------------
+1. Pilih sumber tabel
+2. Pilih ukuran sampel (N)
+3. Benchmark Sorting (Bubble, Selection, Insertion, Merge, Quick)
+4. Benchmark Searching (Sequential, Binary Iteratif, Binary Rekursif)
+5. Benchmark MinMaks (Brute Force, Divide and Conquer, Maximum Element Search)
+6. Uji khusus Insertion Sort Best Case (data terurut)
+7. Benchmark Pencarian Awalan (Sequential, Naive String Matching, Binary Search)
+8. Benchmark Join (Exhaustive, Sequential, Merge Sort, Binary Search) | log nim x mahasiswa nim
+9. Benchmark Deteksi Duplikat (Exhaustive, 5 Sorting, Binary Search)
+10. Benchmark Sisip dan Hapus pada koleksi terurut
+11. Benchmark Gabung data baru ke koleksi terurut
+12. Benchmark Pindai Kedaluwarsa (Sequential, MinMaks, Binary Search) | log waktu_masuk
+0. Keluar
+Pilihan > Selesai.

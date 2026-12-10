@@ -1,0 +1,57 @@
+=============== BENCHMARK DAA - PresensiRFID ===============
+Sumber data : mahasiswa (tabel mahasiswa, kolom nim)
+Ukuran N    : 100.000
+------------------------------------------------------------
+1. Pilih sumber tabel
+2. Pilih ukuran sampel (N)
+3. Benchmark Sorting (Bubble, Selection, Insertion, Merge, Quick)
+4. Benchmark Searching (Sequential, Binary Iteratif, Binary Rekursif)
+5. Benchmark MinMaks (Brute Force, Divide and Conquer, Maximum Element Search)
+6. Uji khusus Insertion Sort Best Case (data terurut)
+7. Benchmark Pencarian Awalan (Sequential, Naive String Matching, Binary Search)
+8. Benchmark Join (Exhaustive, Sequential, Merge Sort, Binary Search) | log nim x mahasiswa nim
+9. Benchmark Deteksi Duplikat (Exhaustive, 5 Sorting, Binary Search)
+10. Benchmark Sisip dan Hapus pada koleksi terurut
+11. Benchmark Gabung data baru ke koleksi terurut
+12. Benchmark Pindai Kedaluwarsa (Sequential, MinMaks, Binary Search) | log waktu_masuk
+0. Keluar
+Pilihan > Memuat 100.000 baris dari tabel log_presensi (kolom nim) ...
+Dimuat 100.000 baris dalam 0.04 detik (urutan diacak dengan seed tetap).
+Memuat 100.000 baris dari tabel mahasiswa (kolom nim) ...
+Dimuat 100.000 baris dalam 0.03 detik (urutan diacak dengan seed tetap).
+
+BENCHMARK JOIN (A x B pada NIM) | A: log_presensi.nim N = 100.000 | B: mahasiswa.nim N = 100.000
+  > Exhaustive Search (dua loop penuh) ... selesai
+  > Sequential Search per baris ... selesai
+  > Merge Sort + dua penunjuk ... selesai
+  > Merge Sort + Binary Search per baris ... selesai
+
++--------------------------------------+-------------------------------+----------------------+-------+-------------+-----------------+----------+
+| Algoritma                            | Paradigma                     | Kompleksitas         | Hasil | Waktu (ms)  | Memori Tambahan | Validasi |
++--------------------------------------+-------------------------------+----------------------+-------+-------------+-----------------+----------+
+| Exhaustive Search (dua loop penuh)   | Brute Force                   | O(n*m)               | 9.963 | 40.414,1559 | 0,79 MB         | MATCH    |
+| Sequential Search per baris          | Brute Force                   | O(n*m)               | 9.963 | 42.655,2779 | 0,59 MB         | MATCH    |
+| Merge Sort + dua penunjuk            | Divide and Conquer            | O(n log n + m log m) | 9.963 | 47,6351     | 1,88 MB         | MATCH    |
+| Merge Sort + Binary Search per baris | Decrease by a Constant Factor | O(m log m + n log m) | 9.963 | 39,4227     | 1,11 MB         | MATCH    |
++--------------------------------------+-------------------------------+----------------------+-------+-------------+-----------------+----------+
+Memori Tambahan = selisih memori terpakai (Runtime), estimasi karena dipengaruhi Garbage Collector. Validasi dibandingkan dengan hasil acuan yang dihitung terpisah.
+Waktu Merge Sort ikut dihitung pada dua algoritma terakhir karena pengurutan bagian dari operasi join.
+
+=============== BENCHMARK DAA - PresensiRFID ===============
+Sumber data : mahasiswa (tabel mahasiswa, kolom nim)
+Ukuran N    : 100.000
+------------------------------------------------------------
+1. Pilih sumber tabel
+2. Pilih ukuran sampel (N)
+3. Benchmark Sorting (Bubble, Selection, Insertion, Merge, Quick)
+4. Benchmark Searching (Sequential, Binary Iteratif, Binary Rekursif)
+5. Benchmark MinMaks (Brute Force, Divide and Conquer, Maximum Element Search)
+6. Uji khusus Insertion Sort Best Case (data terurut)
+7. Benchmark Pencarian Awalan (Sequential, Naive String Matching, Binary Search)
+8. Benchmark Join (Exhaustive, Sequential, Merge Sort, Binary Search) | log nim x mahasiswa nim
+9. Benchmark Deteksi Duplikat (Exhaustive, 5 Sorting, Binary Search)
+10. Benchmark Sisip dan Hapus pada koleksi terurut
+11. Benchmark Gabung data baru ke koleksi terurut
+12. Benchmark Pindai Kedaluwarsa (Sequential, MinMaks, Binary Search) | log waktu_masuk
+0. Keluar
+Pilihan > Selesai.
