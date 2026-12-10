@@ -4,107 +4,130 @@
 
 # Kita Hadir
 
-Kita Hadir adalah aplikasi presensi RFID dengan pembaca ESP32, servlet Java di Tomcat, dan penyimpanan MySQL. Proyek ini menggunakan hasil `BenchmarkDAA` untuk memilih algoritma pengolahan data presensi di memori.
+Kita Hadir adalah aplikasi presensi RFID (pembaca ESP32, servlet Java di Tomcat, MySQL) dari mata kuliah PBO dan Basis Data. Pada mata kuliah Desain dan Analisis Algoritma, aplikasi ini menjadi kasus nyata. Pengolahan data presensi di memori (pencarian, pengurutan, penggabungan, pengecekan duplikat) dibandingkan antarkandidat algoritma, lalu algoritma terbaik dipasang di aplikasi.
 
-## Layanan aplikasi
+Urutan dokumen: layanan aplikasi, masalah dan algoritma kandidat, algoritma terpilih beserta bukti benchmark, lalu cara menjalankan.
 
-| Layanan | Cara kerja |
+## Isi repositori
+
+| Folder | Isi |
 | --- | --- |
-| Login dosen | Cocokkan email dan hash kata sandi lewat `POST /api/login`. `GET /api/me` membaca sesi dan `POST /api/logout` mengakhirinya. |
-| Tap RFID | ESP32 mengirim UID dan ID ruangan ke `POST /proses_rfid`. Tap pertama mencatat masuk, tap berikutnya di ruangan yang sama mencatat keluar, dan tap di ruangan lain ditolak selama kunjungan masih aktif. Kartu baru ditampung untuk penautan. |
-| Input manual masuk dan keluar | Formulir mencari NIM persis untuk mengisi nama dan kelas yang sudah tersimpan. `POST /api/masuk` menerima identitas, ruangan, dan UID opsional. `POST /api/keluar` memindahkan kunjungan aktif ke riwayat berdasarkan NIM. |
-| Tautkan kartu | Dosen mengambil UID tap terbaru yang berumur paling lama 60 detik melalui `GET /api/kartu`, lalu menautkannya ke NIM melalui `POST /api/kartu`. UID yang dipakai mahasiswa lain ditolak. |
-| Dashboard dan daftar aktif | `GET /api/data` memperbarui penghuni per ruangan, total mahasiswa, dosen, riwayat, dan tap sejak aplikasi dinyalakan. Browser mengambil data setiap tiga detik saat sesi aktif. Daftar peserta tiap ruangan dapat dicari dan diurutkan di browser. |
-| Tabel riwayat, mahasiswa, dan dosen | `GET /api/tabel` menyediakan pencarian awalan, pencarian ID log persis, pengurutan naik atau turun, serta navigasi halaman dengan maksimal 20 baris per halaman. |
-| Impor CSV | `POST /api/impor` menerima berkas UTF-8 maksimal 2 MB, dengan header `NIM,Nama,Kelas,UID` dan kolom UID opsional. Untuk NIM berulang, identitas terakhir dan UID valid terakhir dipertimbangkan. UID kosong mempertahankan kartu lama. Konflik UID dilaporkan dan identitas tetap diproses. |
-| Ekspor CSV | `GET /api/ekspor?ruangan=17` atau `?ruangan=LAB` mengunduh peserta aktif per ruangan dalam urutan NIM. Berkas UTF-8 bernama `data_hadir_<id_ruangan>.csv` tetap berisi header saat ruangan kosong. |
-| Pembersih otomatis | Setiap 10 menit pembersih menutup kunjungan yang sudah berlangsung lebih dari 12 jam dan memasukkannya ke riwayat. |
-| Status dan catatan server | `GET /api/status` memberikan total tap dan status pembersih. `GET /api/catatan` mengembalikan hingga 50 kejadian terakhir dari `catatan_presensi.txt`. Kedua endpoint memerlukan sesi dosen. |
+| [PresensiRFID](PresensiRFID) | Aplikasi web Kita Hadir. Algoritma terpilih ada di `src/main/java/com/PresensiRFID/util`. |
+| [BenchmarkDAA](BenchmarkDAA) | Program benchmark yang membandingkan algoritma kandidat. |
+| [hasil_benchmark](hasil_benchmark) | [RINGKASAN.md](hasil_benchmark/RINGKASAN.md) (menu 1 sampai 12), [RINGKASAN_TAMBAHAN.md](hasil_benchmark/RINGKASAN_TAMBAHAN.md) (menu 13 sampai 16), dan keluaran asli di `mentah/`. |
+| [DataBase](DataBase) | Skema MySQL dan skrip data uji. |
 
-## Pemilihan algoritma
+## 1. Layanan aplikasi
 
-| Masalah | Kandidat yang dibandingkan | Algoritma terpilih | Hasil benchmark | Alasan pemilihan |
+| Layanan | Fungsi | Masalah komputasional | Kode |
+| --- | --- | --- | --- |
+| Login dosen | Dosen masuk dengan email dan kata sandi (hash SHA-256). | Mencari satu dosen berdasarkan email. Data dosen diurutkan saat dimuat. | M1, M3 |
+| Tap RFID | ESP32 mengirim UID dan ID ruangan. Tap pertama mencatat masuk, tap berikutnya di ruangan yang sama mencatat keluar, tap di ruangan lain ditolak selama kunjungan masih aktif. | Mencari pemilik UID dan posisi kunjungan aktif, lalu menyisip atau menghapus baris pada indeks terurut. ID log berikutnya dari ID terbesar. | M1, M6, M7, M9 |
+| Input manual masuk dan keluar | Dosen mengisi NIM, ruangan, dan UID opsional untuk mencatat masuk atau keluar. | Mencari NIM, memeriksa UID yang dipakai mahasiswa lain, lalu menyisip atau menghapus baris terurut. | M1, M5, M6, M7 |
+| Tautkan kartu | UID tap terbaru (paling lama 60 detik) ditautkan ke NIM. | Mencari NIM, memastikan UID belum dipakai, lalu mengganti baris di setiap salinan terurut. | M1, M5, M6, M7 |
+| Dashboard dan daftar aktif | Menampilkan penghuni tiap ruangan lengkap dengan nama dan kelas. Daftar dapat dicari dan diurutkan di browser. | Mencocokkan setiap penghuni dengan data mahasiswa (join). | M4 |
+| Tabel riwayat, mahasiswa, dan dosen | Pencarian awalan teks, pencarian ID log persis, pengurutan menurut kolom, dan halaman 20 baris. | Mencari kunci, mencari awalan, mengurutkan, dan menggabungkan log dengan nama mahasiswa dan ruangan. | M1, M2, M3, M4 |
+| Impor CSV | Memasukkan banyak mahasiswa dari berkas `NIM,Nama,Kelas,UID`. | Mendeteksi NIM dan UID berulang dalam berkas, lalu menggabungkan banyak baris baru ke data terurut. | M1, M5, M8 |
+| Ekspor CSV | Mengunduh peserta aktif satu ruangan dalam urutan NIM. | Mencocokkan peserta dengan identitas dari indeks yang sudah terurut. | M4 |
+| Pembersih otomatis | Setiap 10 menit, kunjungan yang lebih dari 12 jam ditutup dan dipindahkan ke riwayat. | Menemukan semua kunjungan yang melewati batas waktu pada indeks terurut. | M11, M7 |
+
+Layanan status dan catatan server (`GET /api/status`, `GET /api/catatan`) hanya membaca penghitung dan berkas teks, sehingga tidak memakai algoritma yang dibandingkan.
+
+## 2. Masalah dan algoritma kandidat
+
+Nomor M mengikuti komentar di kode sumber. Tidak ada masalah bernomor M10.
+
+| Kode | Masalah | Kandidat yang dibandingkan | Menu benchmark |
+| --- | --- | --- | --- |
+| M1 | Cari satu kunci (NIM, UID, email) | Sequential Search, Binary Search iteratif, Binary Search rekursif | 4 |
+| M2 | Cari semua data berawalan tertentu | Sequential Search, Naive String Matching, Binary Search + perluas (iteratif dan rekursif), dua Binary Search | 7 |
+| M3 | Urutkan data | Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort | 3 |
+| M4 | Cocokkan log atau kunjungan dengan identitas (join) | Exhaustive Search, Sequential Search per baris, Merge Sort + dua penunjuk, Merge Sort + Binary Search per baris | 8 |
+| M5 | Cek duplikat | Satu kunci: kandidat M1. Batch: tiap pasangan, empat algoritma urut + cek tetangga, Binary Search + sisip terurut | 9 |
+| M6 | Sisip satu baris ke array terurut | Cari linear + geser, Binary Search + geser, tambah di akhir lalu urut ulang (Merge Sort atau Quick Sort) | 10 |
+| M7 | Hapus satu baris dari array terurut | Sequential Search + geser, Binary Search + geser | 10 |
+| M8 | Gabungkan banyak data baru ke data terurut | Tambah semua lalu urut ulang, sisip satu per satu (linear atau Binary Search), urutkan data baru lalu gabung dua daftar terurut | 11, 14 |
+| M9 | Cari ID terbesar | MinMaks Brute Force, MinMaks Divide and Conquer, Maximum Element Search | 5 |
+| M11 | Temukan kunjungan yang melewati batas waktu | Sequential Search, MinMaks lalu pindai, Binary Search batas pada data terurut | 12 |
+
+### Cara kerja kandidat
+
+| Algoritma | Paradigma | Cara kerja singkat | Waktu | Ruang |
 | --- | --- | --- | --- | --- |
-| **M1** Cari satu kunci | Sequential Search, Binary Search iteratif dan rekursif | Binary Search iteratif | 0,0001 ms dibandingkan 9,2 ms untuk Sequential Search pada 1 juta data, skenario kunci acak | Pencarian pada indeks terurut membutuhkan O(log n). Versi iteratif tidak memerlukan pemanggilan rekursif. |
-| **M2** Cari awalan | Sequential Search, Naive String Matching, Binary Search iteratif atau rekursif lalu perluas kecocokan, dua Binary Search | Dua Binary Search untuk batas bawah dan batas atas | 0,0001 ms pada tiga skenario awalan di eksekusi kedua dengan 1 juta NIM | Penentuan kedua batas tetap O(log n) dalam jumlah baris. Penyalinan k baris yang cocok membutuhkan tambahan O(k). |
-| **M3** Urutkan data | Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort | Merge Sort | Quick Sort sekitar 22% lebih cepat pada 1 juta NIM, 421,8 ms dibandingkan 541,2 ms untuk Merge Sort | Merge Sort stabil dan menjamin O(n log n) pada kasus terburuk. Stabilitas menjaga urutan relatif baris yang bernilai sama. |
-| **M4** Gabungkan log atau kunjungan dengan identitas | Exhaustive Search, Sequential Search per baris, Merge Sort + dua penunjuk, Merge Sort + Binary Search per baris | Merge Sort + Binary Search per baris | Sekitar 9 MB dibandingkan 18 MB untuk dua penunjuk | Indeks hasil Merge Sort bisa digunakan ulang. Untuk n baris dan m baris referensi, biayanya O(m log m) membangun indeks lalu O(n log m) untuk pencocokan. |
-| **M5** Cek duplikat | Satu kunci memakai kandidat M1. Batch membandingkan tiap pasangan, empat algoritma urut dengan cek tetangga, dan Binary Search dengan sisip terurut | Binary Search untuk satu kunci. Merge Sort + cek tetangga untuk batch | Satu kunci memakai hasil M1. Pada batch 1 juta NIM, Merge Sort + cek tetangga 398,4 ms dan Quick Sort + cek tetangga 401,3 ms pada eksekusi kedua | Satu UID diperiksa dalam O(log n) pada indeks siap pakai. Untuk batch, pengurutan O(n log n) menempatkan kunci yang sama bersebelahan, lalu cukup dipindai dalam O(n). |
-| **M6** Sisip pada array terurut | Cari linear + geser, Binary Search + geser, tambah di akhir lalu urut ulang dengan Merge Sort atau Quick Sort | Binary Search + geser | 20 ms, dibandingkan 131 ms untuk cari linear + geser dan 2.121 ms untuk tambah lalu Merge Sort ulang | Temukan posisi dalam O(log n), lalu salin dan geser O(n). |
-| **M7** Hapus dari array terurut | Sequential Search + geser, Binary Search + geser | Binary Search + geser | 11 ms dibandingkan 108 ms untuk Sequential Search + geser | Temukan kunci dalam O(log n), lalu salin dan geser O(n). |
-| **M8** Gabungkan data baru secara batch | Tambah semua lalu urut ulang, sisip satu per satu dengan pencarian linear atau Binary Search, urutkan data baru lalu gabung | Merge Sort data baru + gabung dua daftar terurut | 52 ms dibandingkan 927 ms untuk sisip satu per satu dengan Binary Search pada eksekusi kedua | Urutkan m baris baru dalam O(m log m) lalu gabungkan dengan n baris lama dalam O(n + m). Perkiraan titik temu di 1 juta data sekitar 25 sampai 50 baris. Kode memakai jalur batch mulai 32 perubahan. |
-| **M9** Cari ID maksimum | MinMaks Brute Force, MinMaks Divide and Conquer, Maximum Element Search | Maximum Element Search | 9,9 ms dibandingkan 25,5 ms untuk MinMaks Divide and Conquer | Hanya ID terbesar yang dibutuhkan. Satu lintasan O(n) saat pemuatan log cukup untuk menentukan ID berikutnya. |
-| **M11** Pindai kedaluwarsa | Sequential Search, dua metode MinMaks lalu pindai, Binary Search batas pada data terurut | Satu Binary Search batas pada indeks waktu masuk | 0,0001 ms dibandingkan sekitar 28 sampai 30 ms untuk Sequential Search pada skenario tanpa hasil kedaluwarsa | Setelah indeks siap, pencarian batas butuh O(log n). Aplikasi membentuk daftar k kunjungan yang melewati batas dalam O(k). |
+| Sequential Search | Brute Force | Memeriksa elemen satu per satu dari awal sampai ketemu. | O(n) | O(1) |
+| Binary Search iteratif | Decrease and Conquer | Pada array terurut, bandingkan dengan elemen tengah, buang separuh yang tidak mungkin, ulangi dengan loop. | O(log n) | O(1) |
+| Binary Search rekursif | Decrease and Conquer | Sama dengan iteratif, tetapi memakai pemanggilan rekursif. | O(log n) | O(log n) |
+| Binary Search + perluas | Decrease and Conquer | Temukan satu kecocokan, lalu melebar ke kiri dan kanan untuk mengumpulkan k kecocokan. | O(log n + k) | O(k) |
+| Dua Binary Search | Decrease and Conquer | Satu pencarian untuk batas bawah dan satu untuk batas atas. Semua elemen di antaranya cocok. | O(log n) untuk batas, O(k) untuk menyalin | O(k) |
+| Naive String Matching | Brute Force | Setiap elemen dicoba pada tiap posisi geser pola, dibandingkan karakter demi karakter. | O(n·L·p) | O(1) |
+| Exhaustive Search | Brute Force | Mencoba semua pasangan data. | O(n²) atau O(n·m) untuk join | O(1) |
+| Bubble Sort | Brute Force | Menukar pasangan bertetangga berulang kali sampai terurut. | O(n²) | O(1) |
+| Selection Sort | Brute Force | Memilih elemen terkecil lalu menaruhnya di posisi berikutnya. | O(n²) | O(1) |
+| Insertion Sort | Decrease and Conquer | Menyisipkan tiap elemen ke bagian yang sudah terurut. | O(n²), terbaik O(n) | O(1) |
+| Merge Sort | Divide and Conquer | Bagi dua, urutkan tiap bagian, lalu gabungkan. Stabil. | O(n log n) di semua kasus | O(n) |
+| Quick Sort | Divide and Conquer | Pilih pivot, partisi, urutkan kedua sisi. Tidak stabil. | O(n log n) rata-rata, O(n²) terburuk | O(log n) |
+| MinMaks Brute Force | Brute Force | Membandingkan setiap elemen dengan min dan maks sementara (2n-2 perbandingan). | O(n) | O(1) |
+| MinMaks Divide and Conquer | Divide and Conquer | Bagi dua, cari min dan maks tiap bagian, gabungkan (3n/2-2 perbandingan). | O(n) | O(log n) |
+| Maximum Element Search | Brute Force | Satu lintasan untuk maks saja (n-1 perbandingan). | O(n) | O(1) |
+| Gabung dua daftar terurut | Divide and Conquer (tahap gabung) | Dua penunjuk menyalin elemen terkecil secara bergantian. | O(n + m) | O(n + m) |
+| Cari posisi + geser | Kombinasi | Cari posisi (linear O(n) atau Binary Search O(log n)), lalu geser elemen O(n). | O(n) per operasi | O(n), karena aplikasi membuat array baru |
 
-## Letak algoritma di kode
+## 3. Algoritma terpilih
 
-| Layanan atau operasi | Berkas dan method |
+Ukuran data N = 1.000.000 dan dua eksekusi, ditulis sebagai eksekusi 1 / eksekusi 2. Sumber lengkap ada di [RINGKASAN.md](hasil_benchmark/RINGKASAN.md) dan [RINGKASAN_TAMBAHAN.md](hasil_benchmark/RINGKASAN_TAMBAHAN.md).
+
+| Kode | Algoritma terpilih | Waktu / ruang | Bukti benchmark | Alasan |
+| --- | --- | --- | --- | --- |
+| M1 | Binary Search iteratif | O(log n) / O(1) | 0,0001 / 0,0001 ms. Sequential Search 9,08 / 9,20 ms. | Data sudah terurut dan dicari pada setiap tap. Iteratif secepat rekursif tanpa tumpukan rekursi. |
+| M2 | Dua Binary Search | O(log n + k) / O(k) | 0,0002 / 0,0001 ms. Sequential Search 19,9 / 11,7 ms. Naive String Matching 61,6 / 34,2 ms. | Biaya penentuan batas tidak bergantung pada jumlah kecocokan. |
+| M3 | Merge Sort | O(n log n) / O(n) | Merge Sort 482,9 / 541,2 ms. Quick Sort 450,3 / 421,8 ms, lebih cepat 7 sampai 22%. Pada N = 10.000 Bubble Sort 520,6 ms, Insertion Sort 93,3 ms, Merge Sort 1,9 ms. | Merge Sort stabil dan kasus terburuknya terjamin O(n log n). Selisih dengan Quick Sort relatif kecil. |
+| M4 | Merge Sort + Binary Search per baris | O(m log m + n log m) / O(m) | 984,1 / 898,8 ms. Merge Sort + dua penunjuk 883,2 / 823,6 ms (sekitar 10% lebih cepat). Exhaustive dan Sequential per baris estimasi lebih dari satu jam. | Indeks mahasiswa terurut sudah ada di memori dan dipakai ulang, sehingga log tidak perlu diurutkan lagi. Memori tambahan 9 MB dibandingkan 17 sampai 18 MB (estimasi). |
+| M5 | Satu kunci: Binary Search. Batch: Merge Sort + cek tetangga | Batch O(n log n) / O(n) | Merge Sort 409,4 / 398,4 ms. Quick Sort 435,1 / 401,3 ms. Kandidat kuadratik estimasi di atas 100.000 ms. | Setelah diurutkan, kunci yang sama bersebelahan sehingga cukup satu pindaian O(n). |
+| M6 | Binary Search + geser | O(n) / O(n) | 19,6 / 20,1 ms untuk 10 sisip. Cari linear + geser 121,1 / 131,2 ms. Tambah + Merge Sort ulang 1.741 / 2.121 ms. | Posisi ditemukan dalam O(log n), tidak perlu mengurutkan ulang seluruh data. |
+| M7 | Binary Search + geser | O(n) / O(n) | 11,5 / 11,3 ms untuk 10 hapus. Sequential Search + geser 136,0 / 108,0 ms. | Kunci ditemukan dalam O(log n), lalu hanya digeser. |
+| M8 | Merge Sort data baru + gabung dua daftar terurut | O(m log m + n + m) / O(n + m) | 1.000 data baru: 48,6 / 52,0 ms. Sisip satu per satu dengan Binary Search 68,9 / 926,9 ms. Insertion Sort 14.652 / 15.275 ms. | Menyalin dan menggeser array cukup sekali. Menu 14 menunjukkan jalur batch menang pada semua ukuran mulai 500 perubahan, sehingga `AMBANG_BATCH` bernilai 500. |
+| M9 | Maximum Element Search | O(n) / O(1) | 14,3 / 9,9 ms. MinMaks Divide and Conquer 33,8 / 25,5 ms. MinMaks Brute Force 28,3 / 14,9 ms. | Hanya nilai maksimum yang dibutuhkan, dihitung sekali saat log dimuat. |
+| M11 | Satu Binary Search batas | O(log n) lalu O(k) / O(k) | 0,0001 ms. Sequential Search 27,8 sampai 36,9 ms. MinMaks lalu pindai 41,6 sampai 91,3 ms. | Indeks waktu masuk sudah terurut, sehingga hanya batas yang dicari. Daftar k kunjungan dibentuk dalam O(k). |
+
+## 4. Catatan pengukuran
+
+- **Lingkungan.** AMD Ryzen 5 5600, RAM 16 GB, Windows 10, Java 21 (GraalVM, target kompilasi Java 17), MySQL 8.0.30. Data uji berisi 1.000.011 mahasiswa, 1.000.001 dosen, dan 2.000.004 log presensi.
+- **Ukuran dan skenario.** N = 10.000, 100.000, dan 1.000.000, dua eksekusi per ukuran. Pencarian diuji pada skenario best, average, dan worst.
+- **Ketepatan.** Setiap algoritma dibandingkan dengan hasil acuan (kolom Validasi MATCH atau VALID di berkas hasil).
+- **Estimasi.** Angka bertanda "(estimasi)" untuk kandidat kuadratik pada N = 1 juta diekstrapolasi dari sampel 10.000 dan tidak dipakai untuk menentukan pemenang.
+- **Anomali JIT.** Pada M8, sisip satu per satu dengan Binary Search tercatat 68,9 ms di eksekusi 1 dan 926,9 ms di eksekusi 2 pada data yang sama. Karena itu kedua angka ditampilkan.
+- **Memori.** Kolom memori tambahan adalah selisih memori terpakai dan dipengaruhi Garbage Collector, jadi hanya perkiraan.
+- **Algoritma di browser.** Daftar aktif memakai Merge Sort, Binary Search, dan Sequential Search di `index.html`. Pengukurannya ada di menu 13 pada [RINGKASAN_TAMBAHAN.md](hasil_benchmark/RINGKASAN_TAMBAHAN.md).
+
+## 5. Letak algoritma di kode
+
+| Algoritma | Berkas |
 | --- | --- |
-| Login dosen (M1) | [LoginServlet.java](src/main/java/com/PresensiRFID/controller/LoginServlet.java) `doPost` dan [DataMemori.java](src/main/java/com/PresensiRFID/util/DataMemori.java) `cariEmail`. |
-| Tap RFID (M1, M6, M7) | [AbsensiServlet.java](src/main/java/com/PresensiRFID/controller/AbsensiServlet.java) `proses` memanggil `DataMemori.cariUid` dan [Penyimpanan.java](src/main/java/com/PresensiRFID/util/Penyimpanan.java) `posisi`. `doPost` menerapkan `terapMasuk` atau `terapKeluar` setelah commit. |
-| Masuk dan keluar manual (M1, M5, M6, M7) | [PresensiServlet.java](src/main/java/com/PresensiRFID/controller/PresensiServlet.java) `prosesMasuk` dan `prosesKeluar` memakai `DataMemori.cariNim`, `Penyimpanan.posisi`, dan `DataMemori.cariUid` bila UID diisi untuk masuk. |
-| Penautan kartu (M1, M5, M6, M7) | [KartuServlet.java](src/main/java/com/PresensiRFID/controller/KartuServlet.java) `doPost` mencari NIM dan pemilik UID, lalu memakai `DataMemori.Tabel.ganti` untuk memperbarui salinan terurut. |
-| Tabel mahasiswa, dosen, dan riwayat (M1, M2, M3) | [TabelServlet.java](src/main/java/com/PresensiRFID/controller/TabelServlet.java) `cariNimPersis` memakai `Searching.binaryIteratif`. `cariData` memakai `Searching.binary` untuk batas hasil, lalu `Sorting.mergeSort` jika hasil perlu diurutkan menurut kolom lain. |
-| Dashboard dan ekspor (M4) | [DataServlet.java](src/main/java/com/PresensiRFID/controller/DataServlet.java) `doGet` mencocokkan penghuni dengan NIM dari indeks mahasiswa. [BerkasServlet.java](src/main/java/com/PresensiRFID/controller/BerkasServlet.java) `ekspor` melakukan pencocokan yang sama untuk peserta dari indeks aktif menurut NIM. |
-| Daftar aktif di browser | [index.html](src/main/webapp/index.html) `renderRuangan` memakai `mergeSort` saat ada pilihan urut. Untuk pencarian, `binarySearchSemua` mencari satu kecocokan lalu memperluas rentang jika kolom cari sama dengan kolom urut. `sequentialSearch` memindai daftar jika kolomnya berbeda atau urutan belum dipilih. |
-| Riwayat dan ID log (M4, M9) | [DataMemori.java](src/main/java/com/PresensiRFID/util/DataMemori.java) `Tabel.baca` menghitung maksimum dengan `Math.max` saat membaca baris, lalu `gabungLog` mencari pasangan mahasiswa dan ruangan pada indeks terurut. `Penyimpanan.tulisKeluar` memakai maksimum tersimpan + 1. |
-| Impor CSV (M5, M8) | [BerkasServlet.java](src/main/java/com/PresensiRFID/controller/BerkasServlet.java) `kelompokNim` dan `periksaKartu` mengurutkan dan memeriksa kunci yang bertetangga. `simpanMahasiswa` menyiapkan perubahan untuk `DataMemori.Tabel.terapkan` setelah commit. |
-| Pemuatan awal dan cache (M3, M6, M7, M8) | `Penyimpanan.siap` mengurutkan indeks aktif per ruangan. `DataMemori.Tabel.terurut` mengurutkan salinan saat suatu kunci dan arah pertama kali diminta. [Koleksi.java](src/main/java/com/PresensiRFID/util/Koleksi.java) `sisip`, `hapus`, dan `gabung` memperbarui array terurut. |
-| Pencarian dan pengurutan dasar (M1, M2, M3, M11) | [Searching.java](src/main/java/com/PresensiRFID/util/Searching.java) `binaryIteratif`, `binary`, dan `batasBawah`. [Sorting.java](src/main/java/com/PresensiRFID/util/Sorting.java) `mergeSort`. |
-| Pembersihan otomatis (M11, M7) | [PembersihPresensi.java](src/main/java/com/PresensiRFID/util/PembersihPresensi.java) `bersihkan` memanggil `Penyimpanan.kedaluwarsa`, yang memakai `Searching.batasBawah`. `keluarkan` menerapkan `Penyimpanan.terapKeluar` setelah commit. |
+| Binary Search iteratif, dua Binary Search, Binary Search batas | [Searching.java](PresensiRFID/src/main/java/com/PresensiRFID/util/Searching.java) |
+| Merge Sort | [Sorting.java](PresensiRFID/src/main/java/com/PresensiRFID/util/Sorting.java) |
+| Sisip, hapus, dan gabung pada array terurut | [Koleksi.java](PresensiRFID/src/main/java/com/PresensiRFID/util/Koleksi.java) |
+| Cache terurut, join log, ID terbesar, ambang batch | [DataMemori.java](PresensiRFID/src/main/java/com/PresensiRFID/util/DataMemori.java) |
+| Indeks kunjungan aktif dan pencarian kedaluwarsa | [Penyimpanan.java](PresensiRFID/src/main/java/com/PresensiRFID/util/Penyimpanan.java) |
+| Cek duplikat impor CSV | [BerkasServlet.java](PresensiRFID/src/main/java/com/PresensiRFID/controller/BerkasServlet.java) |
+| Kandidat pembanding dan pengukuran | [BenchmarkDAA](BenchmarkDAA/app/src/main/java/BenchmarkDAA) |
 
-## Arsitektur
+## 6. Cara menjalankan
 
-- **Penyimpanan.** MySQL menyimpan data persisten. Setelah data dimuat, aplikasi memakai memori sebagai sumber untuk pencarian, pengurutan, join, cek duplikat, sisip, hapus, gabung, pencarian maksimum, dan pemilihan kunjungan kedaluwarsa. Saat aplikasi mulai, pemuat latar membaca mahasiswa, dosen, dan log. Indeks presensi aktif dibentuk saat `Penyimpanan.siap` pertama kali berhasil.
-- **Penulisan.** Aplikasi menjalankan `INSERT`, `UPDATE`, atau `DELETE` biasa di MySQL, melakukan commit, lalu menerapkan perubahan ke memori. Pembaruan satu UID lewat `KartuServlet` memakai auto-commit sebelum mengganti baris di cache. Jika penulisan MySQL gagal sebelum commit, perubahan data itu tidak diterapkan ke memori.
-- **Penguncian dan waktu.** `Penyimpanan.KUNCI` adalah `ReentrantLock` yang memastikan penulis bergiliran, menggantikan `SELECT ... FOR UPDATE`. `Penyimpanan.siap` mengambil jam MySQL sekali per masa jalan aplikasi. Waktu berikutnya dihitung dari selisih `System.nanoTime()`.
-- **Cache terurut.** `DataMemori.Tabel.terurut` menyimpan salinan untuk setiap kunci dan arah urut. Presensi aktif memiliki dua indeks per ruangan, menurut NIM dan waktu masuk. Jalur impor batch menyaring baris lama yang diganti sebelum menggabungkan hasil. Perubahan nama lewat masuk manual atau impor mengosongkan cache riwayat agar dimuat kembali dengan nama terbaru.
-- **Keterbatasan.** Perubahan SQL langsung di luar aplikasi tidak menyegarkan cache. Restart Tomcat untuk memuat ulang seluruh data. Pada 1 juta mahasiswa, tap pertama setelah aplikasi menyala dapat menunggu sekitar 0,5 detik bila indeks UID belum dibuat, karena indeks harus diurutkan sekali sebelum dipakai ulang.
+**Database.** Jalankan MySQL lokal, lalu `mysql --host=127.0.0.1 --user=root --execute="source DataBase/Query.sql"` (tambahkan `-p` jika memakai kata sandi). Perintah ini membuat ulang enam tabel di `db_absensi`. Buat akun dosen dengan `python DataBase/buat_akun_dosen.py`. Untuk data uji, jalankan `python DataBase/generate_seed.py 100 10 "folder-seed"` lalu `python DataBase/generate_log.py "folder-seed/seed_mahasiswa.sql" "folder-seed" 200`, kemudian impor dengan `DataBase/impor.bat`.
 
-## Ringkasan hasil benchmark
+**Aplikasi.** Gunakan JDK 21. Dari folder `PresensiRFID`:
 
-Pada data terurut, Binary Search mempercepat pencarian satu kunci, pencarian batas awalan, dan penentuan batas waktu. Merge Sort dipakai untuk stabilitas dan jaminan kasus terburuk. Penggabungan batch membatasi penyalinan dan pergeseran berulang pada impor. Pengukuran dilakukan pada ukuran 10 ribu, 100 ribu, dan 1 juta data. [Ringkasan pengujian](../hasil_benchmark/RINGKASAN.md)
+```powershell
+.\gradlew.bat build
+```
 
-- **Anomali JIT.** Pada menu 11 dengan 1 juta data, sisip satu per satu dengan Binary Search tercatat 68,9 ms pada eksekusi pertama dan 926,9 ms pada eksekusi kedua. Pada menu 10 dengan 100 ribu data, sisip dengan Binary Search tercatat 4,77 ms dan 0,34 ms. Perkiraan titik temu 25 sampai 50 baris diturunkan dari angka benchmark dan dapat bergeser antareksekusi.
-- **Memori.** Kolom memori tambahan mengukur selisih memori terpakai dan dipengaruhi Garbage Collector (GC). Angka 9 MB dan 18 MB pada join merupakan estimasi dari pengukuran tersebut.
-- **Ekstrapolasi.** Angka untuk kandidat kuadratik pada N = 1 juta adalah ekstrapolasi dari sampel 10 ribu. Tabel hasil mentah menandainya sebagai estimasi.
+Hasilnya `build/libs/PresensiRFID.war`, dipasang di Tomcat 11 dengan context path `/PresensiRFID`. Atur `KITAHADIR_DB_URL`, `KITAHADIR_DB_USER`, dan `KITAHADIR_DB_PASSWORD` jika MySQL tidak berada di `localhost:3306/db_absensi`. Endpoint tap (`/proses_rfid`) menolak permintaan tanpa header `X-Reader-Token` yang sama dengan `KITAHADIR_READER_TOKEN`.
 
-## Cara menjalankan
+**Benchmark.** Dari folder `BenchmarkDAA`:
 
-Langkah MySQL, Tomcat, dan ESP32 mengikuti README lama. Salinan kerja ini berisi aplikasi web dan Gradle Wrapper. Siapkan `DataBase/` untuk skema dan skrip, `deploy/tomcat/server.example.xml` untuk konfigurasi Tomcat, serta `Arduino/PresensiRFID/` untuk firmware dari distribusi lengkap proyek. Jalankan perintah berawalan `DataBase/` dari direktori yang memuat folder tersebut.
+```powershell
+.\gradlew.bat --console=plain :app:installDist
+.\app\build\install\app\bin\app.bat
+```
 
-### Siapkan MySQL dan build WAR
-
-1. Jalankan MySQL lokal. Untuk database baru, jalankan `mysql --host=127.0.0.1 --user=root --execute="source DataBase/Query.sql"`. Tambahkan `-p` jika akun MySQL memakai kata sandi. `Query.sql` menghapus dan membuat ulang enam tabel di `db_absensi`. Untuk database yang sudah dipakai, lanjutkan ke deploy WAR.
-2. Buat akun dosen dengan `python DataBase/buat_akun_dosen.py`. Masukkan NIP, nama, email, dan kata sandi minimal 12 karakter. Skrip memakai hash SHA-256 yang dibaca saat login.
-3. Gunakan JDK 21. Dari folder `PresensiRFID`, jalankan `.\gradlew.bat build test` di Windows dengan wrapper proyek (Gradle 9.6.1). Hasilnya ada di `build/libs/PresensiRFID.war`. Nama WAR menentukan context path `/PresensiRFID`.
-4. MySQL bawaan berada di `localhost:3306/db_absensi`. Atur `KITAHADIR_DB_URL`, `KITAHADIR_DB_USER`, dan `KITAHADIR_DB_PASSWORD` pada lingkungan proses Tomcat jika instance berbeda. Contoh URL uji `jdbc:mysql://127.0.0.1:43306/db_absensi?useSSL=false&characterEncoding=UTF-8`. [Db.java](src/main/java/com/PresensiRFID/util/Db.java)
-
-#### Seed pengujian
-
-`DataBase/impor.bat` menjalankan `Query.sql` di sebelahnya dan lalu memuat empat berkas seed. Jalankan pada instance MySQL uji yang terpisah. Tetapkan `KITAHADIR_MYSQL_PORT` secara eksplisit, gunakan `KITAHADIR_SEED_DIR` jika seed ada di folder lain, dan periksa `Instance MySQL` sebelum mengetik `YA`. Skrip impor dan skrip akun mendukung `KITAHADIR_MYSQL_EXE`, `KITAHADIR_MYSQL_LOGIN_PATH`, serta pengaturan host, port, dan user lewat `KITAHADIR_MYSQL_HOST`, `KITAHADIR_MYSQL_PORT`, dan `KITAHADIR_MYSQL_USER`.
-
-Untuk membuat seed kecil, jalankan `python DataBase/generate_seed.py 100 10 "folder-seed"` lalu `python DataBase/generate_log.py "folder-seed/seed_mahasiswa.sql" "folder-seed" 200`.
-
-### Pasang WAR di Tomcat 11
-
-1. Jalankan `ipconfig` dan catat IPv4 adapter yang satu jaringan dengan ESP32. Contoh berikut menggunakan `192.168.1.10`.
-2. Gunakan `deploy/tomcat/server.example.xml` sebagai `%CATALINA_BASE%\conf\server.xml` pada instance khusus Kita Hadir. Untuk instance baru, salin dulu folder `conf` bawaan Tomcat. Cadangkan konfigurasi lama jika sudah ada. Ganti alamat listener ESP32 dengan IPv4 LAN, pertahankan `127.0.0.1:8081` sebagai origin web, lalu salin `PresensiRFID.war` ke `%CATALINA_BASE%\webapps-kitahadir`.
-3. Pada Windows Firewall, izinkan TCP `8080` dari subnet ESP32 pada profil Private. Port LAN digunakan dalam jaringan lokal. Jika port reader diubah, samakan properti JVM `-Dkitahadir.reader.port=<port>` di `CATALINA_OPTS`, pengaturan firewall, dan `READER_BASE_URL`.
-4. Isi token reader dan mulai Tomcat dari sesi PowerShell yang sama. Contoh berikut memakai `CATALINA_HOME` sebagai lokasi konfigurasi dan WAR saat `CATALINA_BASE` kosong.
-
-   ```powershell
-   $env:CATALINA_HOME = 'C:\path\ke\apache-tomcat-11'
-   $env:KITAHADIR_READER_TOKEN = '<TOKEN_READER_ACAK>'
-   & "$env:CATALINA_HOME\bin\catalina.bat" run
-   ```
-
-### Siapkan firmware ESP32
-
-Gunakan Arduino ESP32 core 3.3.12 serta library `MFRC522` dan `LiquidCrystal_I2C`. Di `Arduino/PresensiRFID`, salin `ReaderConfig.example.h` menjadi `ReaderConfig.h`. Isi `WIFI_SSID`, `WIFI_PASSWORD`, dan `READER_BASE_URL` sesuai jaringan LAN. Samakan `READER_TOKEN` dengan `KITAHADIR_READER_TOKEN` di Tomcat. Buka `PresensiRFID.ino`, kompilasi, dan unggah.
-
-Contoh `READER_BASE_URL` adalah `http://192.168.1.10:8080/PresensiRFID/`. Reader memakai ID ruangan `17` dan `LAB` dengan jeda 2,5 detik per kartu. Reader mengirim `POST /PresensiRFID/proses_rfid` beserta `X-Reader-Token` dan data formulir `uid` serta `id_ruangan`. Listener web pada port `8081` mengembalikan HTTP 404 untuk endpoint tap.
-
-### Demo dashboard
-
-Buka `http://127.0.0.1:8081/PresensiRFID/` dari PC server. Untuk demo dari luar LAN, jalankan `cloudflared tunnel --url http://127.0.0.1:8081` di terminal lain dan tambahkan `/PresensiRFID/` pada URL sementara yang ditampilkan. Login, tap kartu yang sudah tertaut, lalu periksa daftar aktif. Tap lagi setelah jeda dan periksa Riwayat. Untuk kartu baru, buka penautan dalam 60 detik setelah tap.
+Pilih menu 1 sampai 16. Konfigurasi koneksi MySQL ada di [Konfigurasi.java](BenchmarkDAA/app/src/main/java/BenchmarkDAA/Konfigurasi.java). Matriks lengkap (N = 10.000 sampai 1.000.000) dijalankan dengan `.\jalankan-tambahan.ps1`. Rincian ada di [BenchmarkDAA/README.md](BenchmarkDAA/README.md).
