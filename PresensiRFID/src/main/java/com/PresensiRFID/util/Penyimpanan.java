@@ -135,7 +135,7 @@ public final class Penyimpanan {
     }
 
     /**
-     * M11 mencari batas waktu dengan satu Binary Search O(log n), lalu membentuk k hasil dalam O(k).
+     * M10 mencari batas waktu dengan satu Binary Search O(log n), lalu membentuk k hasil dalam O(k).
      * Benchmark pencarian batas mencatat 0,0001 ms dibandingkan sekitar 28 sampai 30 ms untuk pindai linear.
      */
     public static List<Kunjungan> kedaluwarsa(Ruangan r, String batas) {

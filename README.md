@@ -29,13 +29,13 @@ Urutan dokumen: layanan aplikasi, masalah dan algoritma kandidat, algoritma terp
 | Tabel riwayat, mahasiswa, dan dosen | Pencarian awalan teks, pencarian ID log persis, pengurutan menurut kolom, dan halaman 20 baris. | Mencari kunci, mencari awalan, mengurutkan, dan menggabungkan log dengan nama mahasiswa dan ruangan. | M1, M2, M3, M4 |
 | Impor CSV | Memasukkan banyak mahasiswa dari berkas `NIM,Nama,Kelas,UID`. | Mendeteksi NIM dan UID berulang dalam berkas, lalu menggabungkan banyak baris baru ke data terurut. | M1, M5, M8 |
 | Ekspor CSV | Mengunduh peserta aktif satu ruangan dalam urutan NIM. | Mencocokkan peserta dengan identitas dari indeks yang sudah terurut. | M4 |
-| Pembersih otomatis | Setiap 10 menit, kunjungan yang lebih dari 12 jam ditutup dan dipindahkan ke riwayat. | Menemukan semua kunjungan yang melewati batas waktu pada indeks terurut. | M11, M7 |
+| Pembersih otomatis | Setiap 10 menit, kunjungan yang lebih dari 12 jam ditutup dan dipindahkan ke riwayat. | Menemukan semua kunjungan yang melewati batas waktu pada indeks terurut. | M10, M7 |
 
 Layanan status dan catatan server (`GET /api/status`, `GET /api/catatan`) hanya membaca penghitung dan berkas teks, sehingga tidak memakai algoritma yang dibandingkan.
 
 ## 2. Masalah dan algoritma kandidat
 
-Nomor M mengikuti komentar di kode sumber. Tidak ada masalah bernomor M10.
+Nomor M mengikuti komentar di kode sumber, dari M1 sampai M10.
 
 | Kode | Masalah | Kandidat yang dibandingkan | Menu benchmark |
 | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ Nomor M mengikuti komentar di kode sumber. Tidak ada masalah bernomor M10.
 | M7 | Hapus satu baris dari array terurut | Sequential Search + geser, Binary Search + geser | 10 |
 | M8 | Gabungkan banyak data baru ke data terurut | Tambah semua lalu urut ulang, sisip satu per satu (linear atau Binary Search), urutkan data baru lalu gabung dua daftar terurut | 11, 14 |
 | M9 | Cari ID terbesar | MinMaks Brute Force, MinMaks Divide and Conquer, Maximum Element Search | 5 |
-| M11 | Temukan kunjungan yang melewati batas waktu | Sequential Search, MinMaks lalu pindai, Binary Search batas pada data terurut | 12 |
+| M10 | Temukan kunjungan yang melewati batas waktu | Sequential Search, MinMaks lalu pindai, Binary Search batas pada data terurut | 12 |
 
 ### Cara kerja kandidat
 
@@ -87,7 +87,7 @@ Ukuran data N = 1.000.000 dan dua eksekusi, ditulis sebagai eksekusi 1 / eksekus
 | M7 | Binary Search + geser | O(n) / O(n) | 11,5 / 11,3 ms untuk 10 hapus. Sequential Search + geser 136,0 / 108,0 ms. | Kunci ditemukan dalam O(log n), lalu hanya digeser. |
 | M8 | Merge Sort data baru + gabung dua daftar terurut | O(m log m + n + m) / O(n + m) | 1.000 data baru: 48,6 / 52,0 ms. Sisip satu per satu dengan Binary Search 68,9 / 926,9 ms. Insertion Sort 14.652 / 15.275 ms. | Menyalin dan menggeser array cukup sekali. Menu 14 menunjukkan jalur batch menang pada semua ukuran mulai 500 perubahan, sehingga `AMBANG_BATCH` bernilai 500. |
 | M9 | Maximum Element Search | O(n) / O(1) | 14,3 / 9,9 ms. MinMaks Divide and Conquer 33,8 / 25,5 ms. MinMaks Brute Force 28,3 / 14,9 ms. | Hanya nilai maksimum yang dibutuhkan, dihitung sekali saat log dimuat. |
-| M11 | Satu Binary Search batas | O(log n) lalu O(k) / O(k) | 0,0001 ms. Sequential Search 27,8 sampai 36,9 ms. MinMaks lalu pindai 41,6 sampai 91,3 ms. | Indeks waktu masuk sudah terurut, sehingga hanya batas yang dicari. Daftar k kunjungan dibentuk dalam O(k). |
+| M10 | Satu Binary Search batas | O(log n) lalu O(k) / O(k) | 0,0001 ms. Sequential Search 27,8 sampai 36,9 ms. MinMaks lalu pindai 41,6 sampai 91,3 ms. | Indeks waktu masuk sudah terurut, sehingga hanya batas yang dicari. Daftar k kunjungan dibentuk dalam O(k). |
 
 ## 4. Catatan pengukuran
 

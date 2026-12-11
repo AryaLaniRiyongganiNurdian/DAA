@@ -7,7 +7,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
- * M11 mencari kunjungan lebih dari 12 jam melalui batas waktu O(log n) per indeks ruangan,
+ * M10 mencari kunjungan lebih dari 12 jam melalui batas waktu O(log n) per indeks ruangan,
  * lalu mengambil k kunjungan dalam O(k). Benchmark pencarian batas mengungguli pindai linear.
  */
 public class PembersihPresensi implements Runnable {

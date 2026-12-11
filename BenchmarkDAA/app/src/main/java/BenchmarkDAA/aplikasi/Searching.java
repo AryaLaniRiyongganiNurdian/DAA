@@ -37,7 +37,7 @@ public final class Searching {
         return Arrays.copyOfRange(a, batas(a, banding, false), batas(a, banding, true));
     }
 
-    /** M11 mencari indeks pertama dengan pembanding >= 0 dalam O(log n), atau panjang array. */
+    /** M10 mencari indeks pertama dengan pembanding >= 0 dalam O(log n), atau panjang array. */
     public static <T> int batasBawah(T[] a, ToIntFunction<T> banding) {
         return batas(a, banding, false);
     }
